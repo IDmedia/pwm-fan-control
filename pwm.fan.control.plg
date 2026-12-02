@@ -440,7 +440,10 @@ function pfc_live_status(): ?array {
 }
 
 $migrated = pfc_migrate_old();
-$action = $_POST['action'] ?? $_GET['action'] ?? 'state';
+// Only reads may come by GET. Anything that changes state must be a POST, so Unraid's csrf_token check covers it.
+$post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$action = (string)($post ? ($_POST['action'] ?? 'state') : ($_GET['action'] ?? 'state'));
+if (!$post && !in_array($action, ['state', 'tile'], true)) pfc_fail('This action needs a POST request.', 405);
 
 switch ($action) {
 
